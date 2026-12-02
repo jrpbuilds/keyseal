@@ -4,9 +4,10 @@
 Name:           keyseal
 Version:        1.2.0
 Release:        1%{?dist}
-Summary:        CLI for managing encrypted secrets in Git using SOPS and age
+Summary:        CLI that standardizes encrypted file workflows around sops, age, and Git
 License:        GPL-3.0-only
-URL:            https://github.com/jrpbuilds/keyseal
+URL:            https://www.jrpbuilds.co.uk/projects/keyseal/
+BugURL:         https://github.com/jrpbuilds/keyseal/issues
 # Both sources are generated locally by packaging/rpm/update-vendor.sh
 # (deliberately not GitHub auto-archives: those are non-deterministic).
 Source0:        %{name}-%{version}.tar.gz
@@ -15,8 +16,9 @@ BuildRequires:  golang >= 1.27
 BuildRequires:  git-core
 
 %description
-keyseal standardizes encrypted file workflows around sops, age, and Git:
-scaffold, edit, inspect, render, and verify encrypted secret documents.
+Keyseal is a small CLI that standardizes encrypted file workflows around
+sops, age, and Git. It was built to solve a real production problem:
+managing Git-backed SOPS secret workflows at scale.
 
 %prep
 %autosetup -n %{name}-%{version}
