@@ -70,6 +70,13 @@ sudo dpkg -i keyseal_<version>_amd64.deb
 sudo rpm -i keyseal-<version>-1.x86_64.rpm
 ```
 
+**Fedora 45 / Rawhide and RHEL-family 10 (COPR):**
+
+```bash
+sudo dnf copr enable jrpbuilds/keyseal
+sudo dnf install keyseal
+```
+
 **Other platforms:** extract the binary from the appropriate tar.gz archive and place it somewhere in your `PATH`.
 
 ## Quick start

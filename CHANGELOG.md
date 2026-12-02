@@ -6,6 +6,8 @@ The format is intentionally lightweight and optimized for public release tags.
 
 ## Unreleased
 
+- Keyseal can now be installed on Fedora 45, Fedora Rawhide, and RHEL-family 10 systems from a COPR repository.
+
 ## v1.2.0
 
 This release makes Keyseal easier to drive from automation and safer to use in mixed repositories: selected-key render, cleaner exec environments, scoped commits, secret contracts, and repository version gates.

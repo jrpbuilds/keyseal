@@ -11,7 +11,7 @@ DIST_DIR := ./dist
 DIST_PLATFORMS := linux/amd64 linux/arm64 darwin/amd64 darwin/arm64
 PACKAGE_ARCHES := amd64 arm64
 
-.PHONY: build test vet test-race vulncheck fmt fmt-check check run tidy dist packages
+.PHONY: build test vet test-race vulncheck fmt fmt-check check run tidy dist packages srpm
 
 build:
 	mkdir -p ./bin
@@ -87,3 +87,34 @@ packages:
 		nfpm package --config "$$config_path" --packager deb --target "$(DIST_DIR)"; \
 		nfpm package --config "$$config_path" --packager rpm --target "$(DIST_DIR)"; \
 	done
+
+# Build a source RPM from a tagged release for COPR / mock.
+# DATE and SOURCE_DATE_EPOCH come from the tag commit for reproducibility.
+srpm:
+	@which rpmbuild > /dev/null 2>&1 || { echo "rpmbuild is required (install rpm-build)"; exit 1; }
+	mkdir -p $(DIST_DIR)
+	set -eu; \
+	version="$(VERSION)"; \
+	version="$${version#v}"; \
+	tag="v$${version}"; \
+	meta="$$(packaging/rpm/update-vendor.sh "$${version}" "$(DIST_DIR)")"; \
+	printf '%s\n' "$$meta"; \
+	srpm_date="$$(printf '%s\n' "$$meta" | sed -n 's/^DATE=//p')"; \
+	srpm_commit="$$(printf '%s\n' "$$meta" | sed -n 's/^COMMIT=//p')"; \
+	source_date_epoch="$$(printf '%s\n' "$$meta" | sed -n 's/^SOURCE_DATE_EPOCH=//p')"; \
+	test -n "$$srpm_date"; \
+	test -n "$$srpm_commit"; \
+	test -n "$$source_date_epoch"; \
+	tmpdir="$$(mktemp -d)"; \
+	trap 'rm -rf "$$tmpdir"' EXIT; \
+	mkdir -p "$$tmpdir/SPECS" "$$tmpdir/SOURCES" "$$tmpdir/SRPMS"; \
+	cp "packaging/rpm/keyseal.spec" "$$tmpdir/SPECS/keyseal.spec"; \
+	cp "$(DIST_DIR)/keyseal-$${version}.tar.gz" "$(DIST_DIR)/keyseal-$${version}-vendor.tar.gz" "$$tmpdir/SOURCES/"; \
+	SOURCE_DATE_EPOCH="$$source_date_epoch" rpmbuild -bs \
+		--define "_topdir $$tmpdir" \
+		--define "dist %{nil}" \
+		--define "commit $$srpm_commit" \
+		--define "date $$srpm_date" \
+		"$$tmpdir/SPECS/keyseal.spec"; \
+	mv "$$tmpdir"/SRPMS/*.src.rpm "$(DIST_DIR)/"; \
+	ls -1 "$(DIST_DIR)"/keyseal-$${version}-*.src.rpm
