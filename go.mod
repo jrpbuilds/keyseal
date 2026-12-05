@@ -5,7 +5,7 @@ go 1.27
 toolchain go1.27.3
 
 require (
-	filippo.io/age v1.3.2
+	filippo.io/age v1.4.0
 	github.com/Masterminds/semver/v3 v3.5.0
 	github.com/getsops/sops/v3 v3.13.3
 	github.com/spf13/cobra v1.10.2
