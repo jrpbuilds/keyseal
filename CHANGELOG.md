@@ -7,6 +7,7 @@ The format is intentionally lightweight and optimized for public release tags.
 ## Unreleased
 
 - Keyseal can now be installed on Fedora 45, Fedora Rawhide, and RHEL-family 10 systems from a COPR repository.
+- The age library is updated to v1.4.0. Legacy age keys still work for decrypt and identity checks; see the wiki for post-quantum keygen notes.
 
 ## v1.2.0
 

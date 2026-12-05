@@ -4,17 +4,48 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
+	"filippo.io/age"
 	"github.com/jrpbuilds/keyseal/internal/config"
 )
 
 // access_profiles load, match, and secret-safe rejection coverage.
 
 const (
+	// accessTestPublicRecipient is a disposable legacy X25519 public key kept
+	// for regression coverage of existing-repo recipient lists.
 	accessTestPublicRecipient = "age1xlp99sh4c9dheuskt900y83mdcxdhjp0zhejf2l4lkh6fdzl0dsqsx4yrx"
 	accessTestSecretKey       = "AGE-SECRET-KEY-1640MNDQ274MATFJR6D6R6GFW3FUDJLDUAM84TXRM9L70FUCEXV0QMEH0CE"
 )
+
+var (
+	hybridRecipientOnce sync.Once
+	hybridRecipient     string
+	hybridRecipientErr  error
+)
+
+// testHybridRecipient generates one hybrid/PQ public recipient for the
+// package. ML-KEM keygen is non-trivial and test-race runs suites twice.
+func testHybridRecipient(t *testing.T) string {
+	t.Helper()
+	hybridRecipientOnce.Do(func() {
+		id, err := age.GenerateHybridIdentity()
+		if err != nil {
+			hybridRecipientErr = err
+			return
+		}
+		hybridRecipient = id.Recipient().String()
+	})
+	if hybridRecipientErr != nil {
+		t.Fatalf("GenerateHybridIdentity: %v", hybridRecipientErr)
+	}
+	if !strings.HasPrefix(hybridRecipient, "age1pq1") {
+		t.Fatalf("expected age1pq1 recipient, got %q", hybridRecipient)
+	}
+	return hybridRecipient
+}
 
 func writeAccessTestConfig(t *testing.T, body string) string {
 	t.Helper()
@@ -60,6 +91,28 @@ access_profiles:
 	}
 	ctrl := cfg.AccessProfiles["controller"]
 	if len(ctrl.Recipients) != 1 || ctrl.Recipients[0] != accessTestPublicRecipient {
+		t.Fatalf("unexpected controller recipients: %#v", ctrl.Recipients)
+	}
+}
+
+func TestLoadAccessProfilesAcceptsHybridRecipient(t *testing.T) {
+	recipient := testHybridRecipient(t)
+	path := writeAccessTestConfig(t, `version: 1
+repository:
+  root: .
+access_profiles:
+  controller:
+    include:
+      - controller/**
+    recipients:
+      - `+recipient+`
+`)
+	cfg, err := config.Load(path)
+	if err != nil {
+		t.Fatalf("Load returned error: %v", err)
+	}
+	ctrl := cfg.AccessProfiles["controller"]
+	if len(ctrl.Recipients) != 1 || ctrl.Recipients[0] != recipient {
 		t.Fatalf("unexpected controller recipients: %#v", ctrl.Recipients)
 	}
 }
