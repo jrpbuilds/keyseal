@@ -198,6 +198,10 @@ func validatePublicAgeRecipient(recipient string) error {
 	case strings.HasPrefix(trimmed, "age1pq1"):
 		_, err = age.ParseHybridRecipient(trimmed)
 	case strings.HasPrefix(trimmed, "age1"):
+		// ParseX25519Recipient is deprecated in age v1.4+ because X25519 keys
+		// are not post-quantum, but it remains the public API for classic
+		// age1... recipients. Age has no non-deprecated "parse any recipient"
+		// helper; dropping this branch would reject every legacy recipient.
 		_, err = age.ParseX25519Recipient(trimmed)
 	default:
 		return fmt.Errorf("recipients entry is not a valid age recipient")
