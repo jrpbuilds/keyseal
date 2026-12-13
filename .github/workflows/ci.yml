@@ -18,7 +18,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
-          go-version: "1.27.5"
+          go-version-file: go.mod
 
       # Real SOPS integration tests skip when sops is missing; install a pinned,
       # checksum-verified release so they always run in CI.
