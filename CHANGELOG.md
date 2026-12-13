@@ -6,6 +6,8 @@ The format is intentionally lightweight and optimized for public release tags.
 
 ## Unreleased
 
+- Builds and CI now use Go 1.27.5, which closes the December 2026 standard-library vulnerabilities that failed `vulncheck`.
+- Dependency updates bump `golang.org/x/net` and related modules so vulnerability scans stay clean.
 - Keyseal can now be installed on Fedora 45, Fedora Rawhide, and RHEL-family 10 systems from a COPR repository.
 - The age library is updated to v1.4.0. Legacy age keys still work for decrypt and identity checks; see the wiki for post-quantum keygen notes.
 - Dependency updates close recent Go module vulnerability-scan findings that did not affect Keyseal's own code paths.
